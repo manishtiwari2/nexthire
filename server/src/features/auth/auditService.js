@@ -38,7 +38,15 @@ async function recordAuthEvent(event) {
 
 /** Fire-and-forget wrapper for hot paths where awaiting the write adds no value. */
 function track(event) {
-  void recordAuthEvent(event);
+  const write = recordAuthEvent(event).finally(() => pending.delete(write));
+  pending.add(write);
+}
+
+const pending = new Set();
+
+/** Waits for writes started by track(), so callers can read them back. */
+function flush() {
+  return Promise.all(pending);
 }
 
 /** Recent events for one user — powers the Profile security timeline and Admin drill-down. */
@@ -59,4 +67,4 @@ async function listUserEvents(userId, { take = 25 } = {}) {
   });
 }
 
-module.exports = { recordAuthEvent, track, listUserEvents };
+module.exports = { recordAuthEvent, track, flush, listUserEvents };
