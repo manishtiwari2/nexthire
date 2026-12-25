@@ -25,6 +25,7 @@ const { prisma } = require('../src/shared/db');
 const authRoutes = require('../src/features/auth/authRoutes');
 const libraryRoutes = require('../src/features/library/libraryRoutes');
 const { authConfig } = require('../src/features/auth/authConfig');
+const { flush } = require('../src/features/auth/auditService');
 const { hashToken } = require('../src/features/auth/tokenService');
 
 // ---------------------------------------------------------------------------
@@ -463,6 +464,7 @@ test('login records lastLogin and the sign-in appears in the security timeline',
   assert.ok(stored.lastLogin, 'lastLogin must be recorded');
   assert.ok(stored.lastActive);
 
+  await flush();
   const events = await prisma.authEvent.findMany({ where: { userId: stored.id } });
   const types = events.map((e) => e.type);
   assert.ok(types.includes('REGISTER'));
@@ -718,6 +720,7 @@ test('replaying a rotated refresh token revokes the whole session family', async
   const victim = await client.post('/auth/refresh', {}, { withCsrf: true });
   assert.strictEqual(victim.status, 401);
 
+  await flush();
   const events = await prisma.authEvent.findMany({ where: { type: 'TOKEN_REUSE_DETECTED' } });
   assert.ok(events.length > 0, 'reuse must be recorded in the security timeline');
 });

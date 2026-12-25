@@ -27,6 +27,7 @@ const cookieParser = require('cookie-parser');
 const { prisma } = require('../src/shared/db');
 const authRoutes = require('../src/features/auth/authRoutes');
 const { authConfig } = require('../src/features/auth/authConfig');
+const { flush } = require('../src/features/auth/auditService');
 const { hashPassword } = require('../src/features/auth/passwordService');
 const { selectVerifiedEmail } = require('../src/features/auth/githubService');
 const { remainingLoginMethods } = require('../src/features/auth/authController');
@@ -304,6 +305,7 @@ test('first GitHub sign-in creates a verified account and a GITHUB session', asy
   // GitHub told us the profile URL, so Profile.githubUrl should be populated.
   assert.equal(user.profile.githubUrl, 'https://github.com/octotester');
 
+  await flush();
   const events = await prisma.authEvent.findMany({ where: { userId: user.id } });
   const types = events.map((event) => event.type);
   assert.ok(types.includes('REGISTER'));
@@ -370,6 +372,7 @@ test('GitHub links onto an existing password account with the same verified emai
 
   // Exactly one account, and the link is audited.
   assert.equal((await prisma.user.count({ where: { email: 'gh-existing@nexthire.test' } })), 1);
+  await flush();
   const linkEvent = await prisma.authEvent.findFirst({
     where: { userId: existing.id, type: 'GITHUB_LINKED' },
   });
@@ -640,6 +643,7 @@ test('unlinking GitHub succeeds once another sign-in method exists', async () =>
 
   const user = await prisma.user.findUnique({ where: { email: 'gh-new@nexthire.test' } });
   assert.equal(user.githubId, null);
+  await flush();
   assert.ok(
     await prisma.authEvent.findFirst({ where: { userId: user.id, type: 'GITHUB_UNLINKED' } }),
     'the unlink should be recorded on the security timeline'
