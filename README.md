@@ -66,11 +66,9 @@ It is deliberately personal-scale: one PostgreSQL, one API, one judge worker, on
 
 ## Screenshots
 
-<!-- TODO: Add project screenshots here (e.g. the problem-solving editor, dashboard, contest arena). No screenshots are committed to the repository yet. -->
+![Screenshot of the problem editor during a timed contest](docs/images/nexthire.png)
 
-> No application screenshots are committed to the repository yet. The only images present are brand
-> assets (`client/public/logo.svg`, `logo-wordmark.svg`). Capture and add screenshots of the solve
-> page, dashboard and contest view here to complete this section.
+*Problem editor during a timed contest.* This is the only application screenshot so far. Screenshots of the dashboard and the contest leaderboard are not added yet.
 
 ---
 
@@ -352,7 +350,7 @@ single origin (which keeps the refresh cookie same-site).
 ## Testing
 
 ```bash
-cd server && npm test                 # unit tests (219), no external services needed
+cd server && npm test                 # 219 tests; needs a migrated, seeded PostgreSQL (no Redis or Docker)
 cd server && npm run verify:problems  # every solvable problem's reference solution vs its own tests
 cd server && npm run test:e2e         # end-to-end smoke test — needs a running server
 cd client && npm run typecheck && npm run build
